@@ -1,0 +1,24 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #e8edf7;
+  background: #101827;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+.app-shell {
+  min-height: 100vh; display: grid; place-items: center; padding: 24px;
+  background: radial-gradient(circle at 20% 10%, #203b61 0, transparent 38%), #101827;
+}
+.welcome-card {
+  width: min(100%, 620px); padding: 48px; border: 1px solid #33445f;
+  border-radius: 24px; background: rgba(24, 37, 57, .92);
+  box-shadow: 0 24px 80px rgba(0,0,0,.25);
+}
+.eyebrow { color: #8eb8ff; font-size: 12px; font-weight: 700; letter-spacing: .16em; }
+h1 { margin: 14px 0 10px; font-size: clamp(40px, 8vw, 64px); letter-spacing: -.05em; }
+p { color: #aab8cc; line-height: 1.7; }
+.status-pill { display: inline-flex; align-items: center; gap: 9px; margin-top: 24px; padding: 9px 13px; border: 1px solid #355b52; border-radius: 999px; color: #a8e4c9; font-size: 13px; }
+.status-pill span { width: 8px; height: 8px; border-radius: 50%; background: #55d6a2; }
+@media (max-width: 560px) { .welcome-card { padding: 30px 24px; } }
