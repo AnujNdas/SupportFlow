@@ -1,7 +1,28 @@
+
 import { type FormEvent, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  FileText,
+  Tag,
+  Flag,
+  CircleDot,
+  UserRound,
+  RefreshCw,
+  UserPlus,
+  MessageSquare,
+  Send,
+  Activity,
+  Clock,
+  LoaderCircle,
+  AlertCircle,
+  CheckCircle2,
+} from 'lucide-react';
+
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import AppLayout from '../components/AppLayout';
+
 type Ticket = {
   id: string;
   ticketNumber: string;
@@ -20,11 +41,14 @@ type Ticket = {
 
 type Comment = {
   id: string;
-  authorId: string;
+  authorId: string | null;
+  author: {
+    id: string;
+    name: string;
+  } | null;
   body: string;
   createdAt: string;
 };
-
 type Activity = {
   id: string;
   actorId: string;
@@ -45,11 +69,11 @@ const transitions: Record<string, string[]> = {
 function TicketDetailsPage() {
   const { ticketId } = useParams();
   const { session } = useAuth();
-const isAdmin = session?.user.role === 'admin';
+  const isAdmin = session?.user.role === 'admin';
 
-const [agents, setAgents] = useState<{ id: string; name: string }[]>([]);
-const [selectedAgent, setSelectedAgent] = useState('');
-const [assignmentSaving, setAssignmentSaving] = useState(false);
+  const [agents, setAgents] = useState<{ id: string; name: string }[]>([]);
+  const [selectedAgent, setSelectedAgent] = useState('');
+  const [assignmentSaving, setAssignmentSaving] = useState(false);
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [activities, setActivities] = useState<Activity[]>([]);
@@ -85,38 +109,38 @@ const [assignmentSaving, setAssignmentSaving] = useState(false);
   };
 
   useEffect(() => {
-    loadTicketData();
+    void loadTicketData();
   }, [ticketId]);
+
   useEffect(() => {
-  if (!isAdmin) return;
+    if (!isAdmin) return;
 
-  api.get('/users/agents')
-    .then((res) => setAgents(res.data.data))
-    .catch((err) => {
-      setError(err.response?.data?.message || 'Unable to load agents.');
-    });
-}, [isAdmin]);
+    api.get('/users/agents')
+      .then((res) => setAgents(res.data.data))
+      .catch((err) => {
+        setError(err.response?.data?.message || 'Unable to load agents.');
+      });
+  }, [isAdmin]);
 
-const handleAssignment = async () => {
-  if (!ticketId || !isAdmin) return;
+  const handleAssignment = async () => {
+    if (!ticketId || !isAdmin) return;
 
-  setAssignmentSaving(true);
-  setError('');
+    setAssignmentSaving(true);
+    setError('');
 
-  try {
-    await api.patch(`/tickets/${ticketId}/assignment`, {
-      assignedTo: selectedAgent || null,
-    });
+    try {
+      await api.patch(`/tickets/${ticketId}/assignment`, {
+        assignedTo: selectedAgent || null,
+      });
 
-    setSelectedAgent('');
-    await loadTicketData();
-  } catch (err: any) {
-    setError(err.response?.data?.message || 'Unable to update assignment.');
-  } finally {
-    setAssignmentSaving(false);
-  }
-};
-
+      setSelectedAgent('');
+      await loadTicketData();
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Unable to update assignment.');
+    } finally {
+      setAssignmentSaving(false);
+    }
+  };
 
   const handleComment = async (e: FormEvent) => {
     e.preventDefault();
@@ -161,71 +185,102 @@ const handleAssignment = async () => {
   };
 
   if (loading) {
-    return <main className="page-content">Loading ticket...</main>;
+    return (
+      <AppLayout
+        eyebrow="SUPPORT MANAGEMENT"
+        title="Ticket details"
+        subtitle="Loading ticket information..."
+      >
+        <div className="detail-state">
+          <LoaderCircle size={24} className="loading-icon" />
+          <span>Loading ticket...</span>
+        </div>
+      </AppLayout>
+    );
   }
 
   if (!ticket) {
     return (
-      <main className="page-content">
-        <p className="error-text">{error || 'Ticket not found.'}</p>
-        <Link to="/tickets">Back to tickets</Link>
-      </main>
+      <AppLayout
+        eyebrow="SUPPORT MANAGEMENT"
+        title="Ticket not found"
+        subtitle="The requested ticket could not be loaded."
+      >
+        <div className="detail-state error-text">
+          <AlertCircle size={23} />
+          <p>{error || 'Ticket not found.'}</p>
+          <Link to="/tickets">Back to tickets</Link>
+        </div>
+      </AppLayout>
     );
   }
 
   const availableTransitions = transitions[ticket.status] || [];
 
   return (
-    <main className="page-content">
+    <AppLayout
+      eyebrow={ticket.ticketNumber}
+      title={ticket.title}
+      subtitle={`Created ${new Date(ticket.createdAt).toLocaleString()}`}
+    >
       <div className="detail-back">
-        <Link to="/tickets">← Back to tickets</Link>
+        <Link to="/tickets">
+          <ArrowLeft size={16} />
+          Back to tickets
+        </Link>
       </div>
 
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">{ticket.ticketNumber}</p>
-          <h1>{ticket.title}</h1>
-          <p>Created {new Date(ticket.createdAt).toLocaleString()}</p>
-        </div>
-      </div>
-
-      {error && <p className="error-text">{error}</p>}
+      {error && (
+        <p className="error-text detail-error">
+          <AlertCircle size={17} />
+          {error}
+        </p>
+      )}
 
       <div className="ticket-details-grid">
         <section className="detail-card">
-          <h3>Ticket information</h3>
+          <h3>
+            <FileText size={19} />
+            Ticket information
+          </h3>
 
           <p className="detail-description">{ticket.description}</p>
 
           <div className="detail-fields">
             <div>
-              <span>Category</span>
+              <span><Tag size={14} /> Category</span>
               <strong>{ticket.category}</strong>
             </div>
+
             <div>
-              <span>Priority</span>
+              <span><Flag size={14} /> Priority</span>
               <strong className={`priority-label ${ticket.priority}`}>
                 {ticket.priority}
               </strong>
             </div>
+
             <div>
-              <span>Status</span>
+              <span><CircleDot size={14} /> Status</span>
               <strong className={`status-label ${ticket.status}`}>
                 {ticket.status.replaceAll('_', ' ')}
               </strong>
             </div>
-<div>
-  <span>Assigned to</span>
-  <strong>
-    {agents.find((agent) => agent.id === ticket.assignedTo)?.name ||
-      (ticket.assignedTo ? 'Assigned agent' : 'Unassigned')}
-  </strong>
-</div>
+
+            <div>
+              <span><UserRound size={14} /> Assigned to</span>
+              <strong>
+                {agents.find((agent) => agent.id === ticket.assignedTo)?.name ||
+                  (ticket.assignedTo ? 'Assigned agent' : 'Unassigned')}
+              </strong>
+            </div>
           </div>
 
           {availableTransitions.length > 0 && (
             <div className="status-update">
-              <h3>Update status</h3>
+              <h3>
+                <RefreshCw size={17} />
+                Update status
+              </h3>
 
               <select
                 value={newStatus}
@@ -244,14 +299,48 @@ const handleAssignment = async () => {
                 disabled={!newStatus || saving}
                 onClick={handleStatusUpdate}
               >
+                {saving ? <LoaderCircle size={16} className="loading-icon" /> : <CheckCircle2 size={16} />}
                 {saving ? 'Updating...' : 'Update status'}
+              </button>
+            </div>
+          )}
+
+          {isAdmin && (
+            <div className="status-update">
+              <h3>
+                <UserPlus size={17} />
+                Assign ticket
+              </h3>
+
+              <select
+                value={selectedAgent}
+                onChange={(e) => setSelectedAgent(e.target.value)}
+              >
+                <option value="">Unassign ticket</option>
+                {agents.map((agent) => (
+                  <option key={agent.id} value={agent.id}>
+                    {agent.name}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                className="primary-button"
+                disabled={assignmentSaving}
+                onClick={handleAssignment}
+              >
+                {assignmentSaving ? <LoaderCircle size={16} className="loading-icon" /> : <UserPlus size={16} />}
+                {assignmentSaving ? 'Saving...' : 'Save assignment'}
               </button>
             </div>
           )}
         </section>
 
         <section className="detail-card">
-          <h3>Comments ({comments.length})</h3>
+          <h3>
+            <MessageSquare size={19} />
+            Comments ({comments.length})
+          </h3>
 
           <form className="comment-form" onSubmit={handleComment}>
             <textarea
@@ -268,19 +357,26 @@ const handleAssignment = async () => {
               type="submit"
               disabled={saving || !comment.trim()}
             >
-              Add comment
+              {saving ? <LoaderCircle size={16} className="loading-icon" /> : <Send size={16} />}
+              {saving ? 'Sending...' : 'Add comment'}
             </button>
           </form>
 
           <div className="comment-list">
             {comments.length === 0 ? (
-              <p>No comments yet.</p>
+              <div className="detail-empty">
+                <MessageSquare size={22} />
+                <p>No comments yet.</p>
+              </div>
             ) : (
               comments.map((item) => (
                 <article className="comment-item" key={item.id}>
                   <div>
-                    <strong>{item.authorId}</strong>
-                    <span>{new Date(item.createdAt).toLocaleString()}</span>
+                    <strong>{item.author?.name ?? 'Unknown user'}</strong>
+                    <span>
+                      <Clock size={13} />
+                      {new Date(item.createdAt).toLocaleString()}
+                    </span>
                   </div>
                   <p>{item.body}</p>
                 </article>
@@ -290,56 +386,34 @@ const handleAssignment = async () => {
         </section>
 
         <section className="detail-card activity-card">
-          <h3>Activity history</h3>
+          <h3>
+            <Activity size={19} />
+            Activity history
+          </h3>
 
           {activities.length === 0 ? (
-            <p>No activity recorded.</p>
+            <div className="detail-empty">
+              <Activity size={22} />
+              <p>No activity recorded.</p>
+            </div>
           ) : (
             <div className="activity-list">
               {activities.map((item) => (
                 <article className="activity-item" key={item.id}>
-                  <strong>
-                    {item.type.replaceAll('_', ' ')}
-                  </strong>
-                  {item.previousValue && (
-                    <p>From: {item.previousValue}</p>
-                  )}
-                  {item.newValue && (
-                    <p>To: {item.newValue}</p>
-                  )}
-                  <span>{new Date(item.createdAt).toLocaleString()}</span>
+                  <strong>{item.type.replaceAll('_', ' ')}</strong>
+                  {item.previousValue && <p>From: {item.previousValue}</p>}
+                  {item.newValue && <p>To: {item.newValue}</p>}
+                  <span>
+                    <Clock size={13} />
+                    {new Date(item.createdAt).toLocaleString()}
+                  </span>
                 </article>
               ))}
             </div>
           )}
         </section>
       </div>
-      {isAdmin && (
-  <div className="status-update">
-    <h3>Assign ticket</h3>
-
-    <select
-      value={selectedAgent}
-      onChange={(e) => setSelectedAgent(e.target.value)}
-    >
-      <option value="">Unassign ticket</option>
-      {agents.map((agent) => (
-        <option key={agent.id} value={agent.id}>
-          {agent.name}
-        </option>
-      ))}
-    </select>
-
-    <button
-      className="primary-button"
-      disabled={assignmentSaving}
-      onClick={handleAssignment}
-    >
-      {assignmentSaving ? 'Saving...' : 'Save assignment'}
-    </button>
-  </div>
-)}
-    </main>
+    </AppLayout>
   );
 }
 

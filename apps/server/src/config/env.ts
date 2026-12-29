@@ -9,7 +9,15 @@ const envSchema = z.object({
   APP_URL: z.string().url().default('http://127.0.0.1:5173'),
 
   MONGO_URI: z.string().min(1, 'MONGO_URI is required'),
-  JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
+  JWT_SECRET: z
+  .string()
+  .min(32, 'JWT_SECRET must be at least 32 characters')
+  .refine(
+    (value) =>
+      value !== 'replace_with_a_long_random_secret' &&
+      !value.startsWith('replace_with_'),
+    'Replace the example JWT secret with a unique random secret',
+  ),
   JWT_EXPIRES_IN: z.string().default('1d'),
 
   RESEND_API_KEY: z.string().optional(),

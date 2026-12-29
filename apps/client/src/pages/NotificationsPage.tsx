@@ -1,9 +1,21 @@
+
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isAxiosError } from 'axios';
+import {
+  Bell,
+  CheckCheck,
+  Clock,
+  RefreshCw,
+  Ticket,
+  AlertCircle,
+  LoaderCircle,
+  Inbox,
+} from 'lucide-react';
 import { io } from 'socket.io-client';
-import { useAuth } from '../context/AuthContext';
+import AppLayout from '../components/AppLayout';
 import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 interface Notification {
   _id: string;
@@ -17,7 +29,7 @@ interface Notification {
 }
 
 function NotificationsPage() {
-  const { session, logout } = useAuth();
+  const { session } = useAuth();
   const navigate = useNavigate();
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -83,72 +95,83 @@ function NotificationsPage() {
   }
 
   return (
-    <div className="dashboard-layout">
-      <aside className="dashboard-sidebar">
-        <div className="dashboard-brand">
-          <span className="brand-mark">S</span>
-          <span>SupportFlow</span>
-        </div>
+    <AppLayout
+      eyebrow="WORKSPACE"
+      title="Notifications"
+      subtitle={`${unreadCount} unread notifications`}
+    >
+      <div className="page-toolbar">
+        <span className="notification-toolbar-label">
+          <Bell size={16} />
+          Stay updated on ticket assignments and activity.
+        </span>
 
-        <div className="sidebar-label">WORKSPACE</div>
-        <a className="sidebar-link" href="/dashboard">▦ &nbsp; Dashboard</a>
-        <a className="sidebar-link" href="/tickets">▤ &nbsp; Tickets</a>
-        {session?.user.role === 'admin' && (
-          <a className="sidebar-link" href="/invitations">✉ &nbsp; Invitations</a>
-        )}
-        <div className="sidebar-link active">♧ &nbsp; Notifications</div>
+        <button
+          className="notification-refresh-button"
+          onClick={() => void loadNotifications()}
+          disabled={loading}
+        >
+          <RefreshCw size={15} className={loading ? 'spin' : ''} />
+          Refresh
+        </button>
+      </div>
 
-        <div className="sidebar-bottom">
-          <div className="sidebar-label">SIGNED IN AS</div>
-          <strong>{session?.user.name}</strong>
-          <span>{session?.user.role}</span>
-          <button onClick={logout}>Sign out</button>
-        </div>
-      </aside>
+      {error && (
+        <p className="form-error notification-error">
+          <AlertCircle size={16} />
+          {error}
+        </p>
+      )}
 
-      <main className="dashboard-main">
-        <header className="dashboard-header">
-          <div>
-            <span className="eyebrow">WORKSPACE</span>
-            <h1>Notifications</h1>
-            <p>{unreadCount} unread notifications</p>
-          </div>
-          <button onClick={() => void loadNotifications()}>Refresh</button>
-        </header>
+      <section className="dashboard-section">
+        {loading ? (
+          <article className="chart-card notification-empty">
+            <LoaderCircle size={22} className="spin" />
+            <span>Loading notifications...</span>
+          </article>
+        ) : notifications.length === 0 ? (
+          <article className="chart-card notification-empty">
+            <Inbox size={34} />
+            <strong>You're all caught up</strong>
+            <span>No notifications yet.</span>
+          </article>
+        ) : (
+          <article className="chart-card notification-list">
+            {notifications.map((notification) => (
+              <button
+                className={`notification-row ${notification.isRead ? 'read' : 'unread'}`}
+                key={notification._id}
+                onClick={() => void markAsRead(notification)}
+              >
+                <span className="notification-icon">
+                  {notification.isRead ? (
+                    <CheckCheck size={19} />
+                  ) : (
+                    <Bell size={19} />
+                  )}
+                </span>
 
-        {error && <p className="form-error">{error}</p>}
+                <span className="notification-content">
+                  <strong>{notification.title}</strong>
+                  <span>{notification.message}</span>
+                  <small>
+                    <Clock size={12} />
+                    {new Date(notification.createdAt).toLocaleString()}
+                  </small>
+                </span>
 
-        <section className="dashboard-section">
-          {loading ? (
-            <p>Loading notifications...</p>
-          ) : notifications.length === 0 ? (
-            <article className="chart-card">You're all caught up. No notifications yet.</article>
-          ) : (
-            <article className="chart-card notification-list">
-              {notifications.map((notification) => (
-                <button
-                  className={`notification-row ${notification.isRead ? 'read' : 'unread'}`}
-                  key={notification._id}
-                  onClick={() => void markAsRead(notification)}
-                >
-                  <span className="notification-indicator" />
-                  <span className="notification-content">
-                    <strong>{notification.title}</strong>
-                    <span>{notification.message}</span>
-                    <small>
-                      {new Date(notification.createdAt).toLocaleString()}
-                    </small>
-                  </span>
+                <span className="notification-row-end">
                   {!notification.isRead && (
                     <span className="notification-unread-label">New</span>
                   )}
-                </button>
-              ))}
-            </article>
-          )}
-        </section>
-      </main>
-    </div>
+                  <Ticket size={17} className="notification-ticket-icon" />
+                </span>
+              </button>
+            ))}
+          </article>
+        )}
+      </section>
+    </AppLayout>
   );
 }
 

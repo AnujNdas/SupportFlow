@@ -2,6 +2,17 @@
 import { useEffect, useState } from 'react';
 import { isAxiosError } from 'axios';
 import {
+  Ticket,
+  CircleAlert,
+  CalendarDays,
+  ChartColumn,
+  Clock3,
+  AlertCircle,
+  CheckCircle2,
+  LoaderCircle,
+  RefreshCw,
+} from 'lucide-react';
+import {
   Bar,
   BarChart,
   CartesianGrid,
@@ -10,9 +21,11 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+
+import AppLayout from '../components/AppLayout';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
-import { Link } from 'react-router-dom';
+
 interface DashboardSummary {
   totals: {
     total: number;
@@ -31,7 +44,7 @@ function formatLabel(value: string) {
 }
 
 function DashboardPage() {
-  const { session, logout } = useAuth();
+  const { session } = useAuth();
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -69,108 +82,127 @@ function DashboardPage() {
   }, []);
 
   if (loading) {
-    return <main className="dashboard-loading">Loading dashboard...</main>;
+    return (
+      <main className="dashboard-loading">
+        <LoaderCircle size={24} className="loading-icon" />
+        <p>Loading dashboard...</p>
+      </main>
+    );
   }
 
   if (error || !summary) {
     return (
       <main className="dashboard-loading">
+        <AlertCircle size={28} />
         <p>{error || 'Dashboard data unavailable.'}</p>
-        <button onClick={() => window.location.reload()}>Retry</button>
+        <button onClick={() => window.location.reload()}>
+          <RefreshCw size={16} />
+          Retry
+        </button>
       </main>
     );
   }
 
   const charts = [
-    { title: 'Tickets by status', data: summary.byStatus },
-    { title: 'Tickets by priority', data: summary.byPriority },
-    { title: 'Tickets by category', data: summary.byCategory },
+    {
+      title: 'Tickets by status',
+      data: summary.byStatus,
+      icon: Clock3,
+    },
+    {
+      title: 'Tickets by priority',
+      data: summary.byPriority,
+      icon: AlertCircle,
+    },
+    {
+      title: 'Tickets by category',
+      data: summary.byCategory,
+      icon: ChartColumn,
+    },
+  ];
+
+  const metrics = [
+    {
+      title: 'Total tickets',
+      value: summary.totals.total,
+      description: 'Tickets visible to your account',
+      icon: Ticket,
+      className: 'metric-icon-blue',
+    },
+    {
+      title: 'Unassigned tickets',
+      value: summary.totals.unassigned,
+      description: 'Currently without an assignee',
+      icon: CircleAlert,
+      className: 'metric-icon-orange',
+    },
+    {
+      title: 'Created in last 7 days',
+      value: summary.totals.createdLast7Days,
+      description: 'Recent ticket activity',
+      icon: CalendarDays,
+      className: 'metric-icon-cyan',
+    },
   ];
 
   return (
-    <div className="dashboard-layout">
-      <aside className="dashboard-sidebar">
-        <div className="dashboard-brand">
-          <span className="brand-mark">S</span>
-          <span>SupportFlow</span>
-        </div>
+    <AppLayout
+      eyebrow="OVERVIEW"
+      title="Dashboard"
+      subtitle={session?.organization.name}
+    >
+      <section className="metric-grid">
+        {metrics.map((metric) => {
+          const Icon = metric.icon;
 
-        <div className="sidebar-label">WORKSPACE</div>
-<Link className="sidebar-link active" to="/dashboard">
-  ▦ &nbsp; Dashboard
-</Link>
-<Link className="sidebar-link" to="/tickets">
-  ▤ &nbsp; Tickets
-</Link>
-<Link className="sidebar-link" to="/notifications">
-  ♧ &nbsp; Notifications
-</Link>
-{session?.user.role === 'admin' && (
-  <Link className="sidebar-link" to="/invitations">
-    ✉ &nbsp; Invitations
-  </Link>
-)}
+          return (
+            <article className="metric-card" key={metric.title}>
+              <div className="metric-card-top">
+                <span>{metric.title}</span>
+                <div className={`metric-icon ${metric.className}`}>
+                  <Icon size={21} strokeWidth={1.8} />
+                </div>
+              </div>
 
-        <div className="sidebar-bottom">
-          <div className="sidebar-label">SIGNED IN AS</div>
-          <strong>{session?.user.name}</strong>
-          <span>{formatLabel(session?.user.role ?? '')}</span>
-          <button onClick={logout}>Sign out</button>
-        </div>
-      </aside>
+              <strong>{metric.value}</strong>
+              <small>{metric.description}</small>
+            </article>
+          );
+        })}
+      </section>
 
-      <main className="dashboard-main">
-        <header className="dashboard-header">
+      <section className="dashboard-section">
+        <div className="section-heading">
           <div>
-            <span className="eyebrow">OVERVIEW</span>
-            <h1>Dashboard</h1>
-            <p>{session?.organization.name}</p>
-          </div>
-          <div className="user-chip">
-            <span>{session?.user.name.charAt(0).toUpperCase()}</span>
-            <div>
-              <strong>{session?.user.name}</strong>
-              <small>{formatLabel(session?.user.role ?? '')}</small>
-            </div>
-          </div>
-        </header>
-
-        <section className="metric-grid">
-          <article className="metric-card">
-            <span>Total tickets</span>
-            <strong>{summary.totals.total}</strong>
-            <small>Tickets visible to your account</small>
-          </article>
-
-          <article className="metric-card">
-            <span>Unassigned tickets</span>
-            <strong>{summary.totals.unassigned}</strong>
-            <small>Currently without an assignee</small>
-          </article>
-
-          <article className="metric-card">
-            <span>Created in last 7 days</span>
-            <strong>{summary.totals.createdLast7Days}</strong>
-            <small>Recent ticket activity</small>
-          </article>
-        </section>
-
-        <section className="dashboard-section">
-          <div className="section-heading">
-            <div>
-              <h2>Ticket analytics</h2>
-              <p>Breakdown of tickets in your workspace</p>
-            </div>
-            <span className="live-indicator">Live data</span>
+            <h2>
+              <ChartColumn size={21} />
+              Ticket analytics
+            </h2>
+            <p>Breakdown of tickets in your workspace</p>
           </div>
 
-          <div className="chart-grid">
-            {charts.map((chart) => (
+          <span className="live-indicator">
+            <span className="live-dot" />
+            Live data
+          </span>
+        </div>
+
+        <div className="chart-grid">
+          {charts.map((chart) => {
+            const Icon = chart.icon;
+
+            return (
               <article className="chart-card" key={chart.title}>
-                <h3>{chart.title}</h3>
+                <h3>
+                  <Icon size={18} />
+                  {chart.title}
+                </h3>
 
                 {chart.data.length === 0 ? (
-                  <div className="chart-empty">No ticket data available</div>
+                  <div className="chart-empty">
+                    <CheckCircle2 size={24} />
+                    <span>No ticket data available</span>
+                  </div>
                 ) : (
                   <ResponsiveContainer width="100%" height={250}>
                     <BarChart
@@ -215,11 +247,11 @@ function DashboardPage() {
                   </ResponsiveContainer>
                 )}
               </article>
-            ))}
-          </div>
-        </section>
-      </main>
-    </div>
+            );
+          })}
+        </div>
+      </section>
+    </AppLayout>
   );
 }
 

@@ -1,6 +1,20 @@
+
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  Search,
+  Plus,
+  Ticket,
+  ChevronLeft,
+  ChevronRight,
+  LoaderCircle,
+  Inbox,
+  AlertCircle,
+  SlidersHorizontal,
+} from 'lucide-react';
+
 import api from '../services/api';
+import AppLayout from '../components/AppLayout';
 
 type Ticket = {
   id: string;
@@ -81,24 +95,34 @@ function TicketsPage() {
   };
 
   return (
-    <main className="page-content">
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">SUPPORT MANAGEMENT</p>
-          <h1>Tickets</h1>
-          <p>Track and manage support requests.</p>
-        </div>
+    <AppLayout
+      eyebrow="SUPPORT MANAGEMENT"
+      title="Tickets"
+      subtitle="Track and manage support requests."
+    >
+      <div className="page-toolbar">
+        <span>Browse, search, and manage your tickets.</span>
+
         <Link className="primary-button" to="/tickets/new">
-          + Create ticket
+          <Plus size={17} />
+          Create ticket
         </Link>
       </div>
 
       <section className="ticket-filters">
-        <input
-          placeholder="Search ticket number or title..."
-          value={search}
-          onChange={(e) => updateFilter(setSearch, e.target.value)}
-        />
+        <div className="ticket-search-wrapper">
+          <Search size={17} />
+          <input
+            placeholder="Search ticket number or title..."
+            value={search}
+            onChange={(e) => updateFilter(setSearch, e.target.value)}
+          />
+        </div>
+
+        <div className="filter-section-label">
+          <SlidersHorizontal size={16} />
+          <span>Filters</span>
+        </div>
 
         <select value={status} onChange={(e) => updateFilter(setStatus, e.target.value)}>
           <option value="">All statuses</option>
@@ -130,37 +154,47 @@ function TicketsPage() {
 
       <section className="ticket-table-container">
         {loading ? (
-          <p className="ticket-message">Loading tickets...</p>
+          <p className="ticket-message icon-message">
+            <LoaderCircle size={21} className="loading-icon" />
+            Loading tickets...
+          </p>
         ) : error ? (
-          <p className="ticket-message error-text">{error}</p>
+          <p className="ticket-message error-text icon-message">
+            <AlertCircle size={20} />
+            {error}
+          </p>
         ) : tickets.length === 0 ? (
-          <p className="ticket-message">No tickets found.</p>
+          <p className="ticket-message icon-message">
+            <Inbox size={24} />
+            No tickets found.
+          </p>
         ) : (
           <div className="ticket-table-scroll">
             <table className="ticket-table">
               <thead>
-                <tr>
-                  <th>Ticket</th>
-                  <th>Title</th>
-                  <th>Category</th>
-                  <th>Priority</th>
-                  <th>Status</th>
-                  <th>Created</th>
-                </tr>
-              </thead>
+  <tr>
+    <th>Ticket</th>
+    <th>Title</th>
+    <th>Category</th>
+    <th>Priority</th>
+    <th>Status</th>
+    <th>Created</th>
+  </tr>
+</thead>
+
               <tbody>
                 {tickets.map((ticket) => (
                   <tr key={ticket.id}>
-                  <td>
-  <Link to={`/tickets/${ticket.id}`} className="ticket-link">
-    {ticket.ticketNumber}
-  </Link>
-</td>
-<td>
-  <Link to={`/tickets/${ticket.id}`} className="ticket-link">
-    {ticket.title}
-  </Link>
-</td>
+                    <td>
+                      <Link to={`/tickets/${ticket.id}`} className="ticket-link">
+                        {ticket.ticketNumber}
+                      </Link>
+                    </td>
+                    <td>
+                      <Link to={`/tickets/${ticket.id}`} className="ticket-link">
+                        {ticket.title}
+                      </Link>
+                    </td>
                     <td>{ticket.category}</td>
                     <td>
                       <span className={`priority-label ${ticket.priority}`}>
@@ -183,16 +217,26 @@ function TicketsPage() {
 
       <div className="ticket-pagination">
         <span>Page {page} of {totalPages}</span>
+
         <div>
-          <button disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)}>
+          <button
+            disabled={page <= 1 || loading}
+            onClick={() => setPage((p) => p - 1)}
+          >
+            <ChevronLeft size={16} />
             Previous
           </button>
-          <button disabled={page >= totalPages || loading} onClick={() => setPage((p) => p + 1)}>
+
+          <button
+            disabled={page >= totalPages || loading}
+            onClick={() => setPage((p) => p + 1)}
+          >
             Next
+            <ChevronRight size={16} />
           </button>
         </div>
       </div>
-    </main>
+    </AppLayout>
   );
 }
 

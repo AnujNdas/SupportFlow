@@ -139,6 +139,7 @@ commentNotification = await createNotification(
 }
 
 
+
 export async function listTicketComments(
   ticketId: string,
   requester: TicketCommentUser,
@@ -149,13 +150,28 @@ export async function listTicketComments(
     ticketId,
     organizationId: requester.organizationId,
   })
+    .populate<{
+      authorId: {
+        _id: mongoose.Types.ObjectId;
+        name: string;
+      } | null;
+    }>({
+      path: 'authorId',
+      select: 'name',
+    })
     .sort({ createdAt: 1, _id: 1 })
     .lean();
 
   return comments.map((comment) => ({
     id: comment._id.toString(),
     ticketId: comment.ticketId.toString(),
-    authorId: comment.authorId.toString(),
+    authorId: comment.authorId?._id.toString() ?? null,
+    author: comment.authorId
+      ? {
+          id: comment.authorId._id.toString(),
+          name: comment.authorId.name,
+        }
+      : null,
     body: comment.body,
     createdAt: comment.createdAt,
   }));

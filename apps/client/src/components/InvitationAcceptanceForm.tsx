@@ -2,6 +2,16 @@
 import { useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import { useSearchParams } from 'react-router-dom';
+import {
+  UserRound,
+  LockKeyhole,
+  ShieldCheck,
+  CheckCircle2,
+  AlertCircle,
+  LoaderCircle,
+  MailCheck,
+  UserPlus,
+} from 'lucide-react';
 import api from '../services/api';
 
 interface ApiErrorResponse {
@@ -72,7 +82,10 @@ function InvitationAcceptanceForm() {
 
   if (!token || !/^[a-f0-9]{64}$/i.test(token)) {
     return (
-      <section className="welcome-card">
+      <section className="welcome-card invitation-result-card">
+        <span className="invitation-result-icon error">
+          <AlertCircle size={30} />
+        </span>
         <span className="eyebrow">INVITATION</span>
         <h1>Invalid link</h1>
         <p>
@@ -85,7 +98,10 @@ function InvitationAcceptanceForm() {
 
   if (success) {
     return (
-      <section className="welcome-card">
+      <section className="welcome-card invitation-result-card">
+        <span className="invitation-result-icon success">
+          <CheckCircle2 size={32} />
+        </span>
         <span className="eyebrow">INVITATION ACCEPTED</span>
         <h1>You're all set.</h1>
         <p>
@@ -93,7 +109,7 @@ function InvitationAcceptanceForm() {
           You can now log in using your invited email address and password.
         </p>
         <div className="status-pill">
-          <span />
+          <CheckCircle2 size={15} />
           Account created successfully
         </div>
       </section>
@@ -102,56 +118,72 @@ function InvitationAcceptanceForm() {
 
   return (
     <section className="welcome-card invitation-card">
+      <span className="invitation-result-icon">
+        <UserPlus size={30} />
+      </span>
+
       <span className="eyebrow">JOIN YOUR ORGANIZATION</span>
       <h1>Accept invitation</h1>
       <p>Complete your details to activate your SupportFlow account.</p>
 
       <form className="invitation-form" onSubmit={handleSubmit}>
-        <label htmlFor="invitation-name">Full name</label>
-        <input
-          id="invitation-name"
-          type="text"
-          placeholder="Enter your full name"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          minLength={2}
-          maxLength={100}
-          autoComplete="name"
-          required
-        />
-
-        <label htmlFor="invitation-password">Password</label>
-        <input
-          id="invitation-password"
-          type="password"
-          placeholder="Create a password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          autoComplete="new-password"
-          required
-        />
-
-        <label htmlFor="invitation-confirm-password">
-          Confirm password
+        <label className="invitation-field" htmlFor="invitation-name">
+          <span><UserRound size={15} /> Full name</span>
+          <input
+            id="invitation-name"
+            type="text"
+            placeholder="Enter your full name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            minLength={2}
+            maxLength={100}
+            autoComplete="name"
+            required
+          />
         </label>
-        <input
-          id="invitation-confirm-password"
-          type="password"
-          placeholder="Enter your password again"
-          value={confirmPassword}
-          onChange={(event) => setConfirmPassword(event.target.value)}
-          autoComplete="new-password"
-          required
-        />
+
+        <label className="invitation-field" htmlFor="invitation-password">
+          <span><LockKeyhole size={15} /> Password</span>
+          <input
+            id="invitation-password"
+            type="password"
+            placeholder="Create a password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            autoComplete="new-password"
+            required
+          />
+        </label>
+
+        <label
+          className="invitation-field"
+          htmlFor="invitation-confirm-password"
+        >
+          <span><ShieldCheck size={15} /> Confirm password</span>
+          <input
+            id="invitation-confirm-password"
+            type="password"
+            placeholder="Enter your password again"
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+            autoComplete="new-password"
+            required
+          />
+        </label>
 
         {error && (
-          <div className="form-message error-message" role="alert">
+          <div className="form-message error-message invitation-form-error" role="alert">
+            <AlertCircle size={16} />
             {error}
           </div>
         )}
 
         <button type="submit" disabled={loading}>
-          {loading ? 'Creating account...' : 'Accept invitation'}
+          {loading ? (
+            <><LoaderCircle size={17} className="spin" /> Creating account...</>
+          ) : (
+            <><MailCheck size={17} /> Accept invitation</>
+          )}
         </button>
       </form>
     </section>

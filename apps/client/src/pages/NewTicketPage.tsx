@@ -1,6 +1,19 @@
-import { useState } from 'react';
+
+import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {
+  FileText,
+  AlignLeft,
+  Tag,
+  Flag,
+  Plus,
+  X,
+  LoaderCircle,
+  AlertCircle,
+} from 'lucide-react';
+
 import api from '../services/api';
+import AppLayout from '../components/AppLayout';
 
 function NewTicketPage() {
   const navigate = useNavigate();
@@ -12,7 +25,7 @@ function NewTicketPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
@@ -28,7 +41,8 @@ function NewTicketPage() {
       navigate('/tickets');
     } catch (err: any) {
       setError(
-        err.response?.data?.message || 'Unable to create ticket. Please try again.',
+        err.response?.data?.message ||
+          'Unable to create ticket. Please try again.',
       );
     } finally {
       setLoading(false);
@@ -36,18 +50,25 @@ function NewTicketPage() {
   };
 
   return (
-    <main className="page-content">
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">SUPPORT MANAGEMENT</p>
-          <h1>Create Ticket</h1>
-          <p>Describe the issue that needs attention.</p>
-        </div>
-      </div>
-
+    <AppLayout
+      eyebrow="SUPPORT MANAGEMENT"
+      title="Create ticket"
+      subtitle="Describe the issue that needs attention."
+    >
       <form className="ticket-form" onSubmit={handleSubmit}>
+        <div className="form-section-heading">
+          <FileText size={19} />
+          <div>
+            <h2>Issue details</h2>
+            <p>Provide enough information to help resolve the issue.</p>
+          </div>
+        </div>
+
         <label>
-          Ticket title
+          <span className="form-label">
+            <FileText size={15} />
+            Ticket title
+          </span>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -59,7 +80,10 @@ function NewTicketPage() {
         </label>
 
         <label>
-          Description
+          <span className="form-label">
+            <AlignLeft size={15} />
+            Description
+          </span>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -73,7 +97,10 @@ function NewTicketPage() {
 
         <div className="ticket-form-row">
           <label>
-            Category
+            <span className="form-label">
+              <Tag size={15} />
+              Category
+            </span>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
@@ -88,7 +115,10 @@ function NewTicketPage() {
           </label>
 
           <label>
-            Priority
+            <span className="form-label">
+              <Flag size={15} />
+              Priority
+            </span>
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value)}
@@ -101,7 +131,12 @@ function NewTicketPage() {
           </label>
         </div>
 
-        {error && <p className="error-text">{error}</p>}
+        {error && (
+          <p className="error-text form-error">
+            <AlertCircle size={17} />
+            {error}
+          </p>
+        )}
 
         <div className="ticket-form-actions">
           <button
@@ -109,15 +144,30 @@ function NewTicketPage() {
             className="secondary-button"
             onClick={() => navigate('/tickets')}
           >
+            <X size={16} />
             Cancel
           </button>
 
-          <button type="submit" className="primary-button" disabled={loading}>
-            {loading ? 'Creating...' : 'Create ticket'}
+          <button
+            type="submit"
+            className="primary-button"
+            disabled={loading}
+          >
+            {loading ? (
+              <>
+                <LoaderCircle size={17} className="loading-icon" />
+                Creating...
+              </>
+            ) : (
+              <>
+                <Plus size={17} />
+                Create ticket
+              </>
+            )}
           </button>
         </div>
       </form>
-    </main>
+    </AppLayout>
   );
 }
 

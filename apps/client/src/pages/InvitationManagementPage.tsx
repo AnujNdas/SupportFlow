@@ -1,8 +1,28 @@
+
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { isAxiosError } from 'axios';
+import {
+  UserPlus,
+  Mail,
+  ShieldCheck,
+  Users,
+  RefreshCw,
+  Send,
+  Copy,
+  ExternalLink,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  LoaderCircle,
+  RotateCw,
+  Ban,
+  Inbox,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import AppLayout from '../components/AppLayout';
 
 interface Invitation {
   id: string;
@@ -15,7 +35,7 @@ interface Invitation {
 }
 
 function InvitationManagementPage() {
-  const { session, logout } = useAuth();
+  const { session } = useAuth();
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<'employee' | 'agent'>('agent');
@@ -98,40 +118,29 @@ function InvitationManagementPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function getStatusIcon(invitation: Invitation) {
+    if (invitation.isExpired) return <Clock size={15} />;
+    if (invitation.status === 'accepted') return <CheckCircle2 size={15} />;
+    if (invitation.status === 'revoked') return <XCircle size={15} />;
+    return <Mail size={15} />;
+  }
+
   return (
-    <div className="dashboard-layout">
-      <aside className="dashboard-sidebar">
-        <div className="dashboard-brand">
-          <span className="brand-mark">S</span>
-          <span>SupportFlow</span>
-        </div>
+    <AppLayout
+      eyebrow="ORGANIZATION"
+      title="Invitations"
+      subtitle="Manage your organization's team access."
+    >
+      <section className="dashboard-section">
+        <article className="chart-card">
+          <h3 className="invitation-card-heading">
+            <UserPlus size={19} />
+            Invite a team member
+          </h3>
 
-        <div className="sidebar-label">WORKSPACE</div>
-        <a className="sidebar-link" href="/dashboard">▦ &nbsp; Dashboard</a>
-        <a className="sidebar-link" href="/tickets">▤ &nbsp; Tickets</a>
-        <div className="sidebar-link active">✉ &nbsp; Invitations</div>
-
-        <div className="sidebar-bottom">
-          <div className="sidebar-label">SIGNED IN AS</div>
-          <strong>{session.user.name}</strong>
-          <span>Admin</span>
-          <button onClick={logout}>Sign out</button>
-        </div>
-      </aside>
-
-      <main className="dashboard-main">
-        <header className="dashboard-header">
-          <div>
-            <span className="eyebrow">ORGANIZATION</span>
-            <h1>Invitations</h1>
-            <p>Manage your organization's team access.</p>
-          </div>
-        </header>
-
-        <section className="dashboard-section">
-          <article className="chart-card">
-            <h3>Invite a team member</h3>
-            <form onSubmit={sendInvitation} className="invitation-form">
+          <form onSubmit={sendInvitation} className="invitation-form">
+            <label className="invitation-field">
+              <span><Mail size={14} /> Email address</span>
               <input
                 type="email"
                 placeholder="Email address"
@@ -139,6 +148,10 @@ function InvitationManagementPage() {
                 onChange={(event) => setEmail(event.target.value)}
                 required
               />
+            </label>
+
+            <label className="invitation-field">
+              <span><ShieldCheck size={14} /> Team role</span>
               <select
                 value={role}
                 onChange={(event) =>
@@ -148,90 +161,139 @@ function InvitationManagementPage() {
                 <option value="agent">Agent</option>
                 <option value="employee">Employee</option>
               </select>
-              <button className="primary-button" disabled={saving}>
-                {saving ? 'Sending...' : 'Send invitation'}
+            </label>
+
+            <button className="primary-button invitation-submit" disabled={saving}>
+              {saving ? (
+                <><LoaderCircle size={16} className="spin" /> Sending...</>
+              ) : (
+                <><Send size={16} /> Send invitation</>
+              )}
+            </button>
+          </form>
+
+          {message && (
+            <p className="invitation-feedback">
+              <CheckCircle2 size={16} />
+              {message}
+            </p>
+          )}
+
+          {invitationUrl && (
+            <div className="invitation-link">
+              <p><ExternalLink size={15} /> Local development invitation link:</p>
+              <a href={invitationUrl} target="_blank" rel="noreferrer">
+                Open invitation <ExternalLink size={13} />
+              </a>
+              <button
+                type="button"
+                onClick={() => void navigator.clipboard.writeText(invitationUrl)}
+              >
+                <Copy size={14} /> Copy link
               </button>
-            </form>
-{message && <p>{message}</p>}
-
-{invitationUrl && (
-  <div className="invitation-link">
-    <p>Local development invitation link:</p>
-    <a href={invitationUrl} target="_blank" rel="noreferrer">
-      Open invitation
-    </a>
-    <button
-      type="button"
-      onClick={() => void navigator.clipboard.writeText(invitationUrl)}
-    >
-      Copy link
-    </button>
-  </div>
-)}
-
-{error && <p className="form-error">{error}</p>}
-          </article>
-        </section>
-
-        <section className="dashboard-section">
-          <div className="section-heading">
-            <div>
-              <h2>Team invitations</h2>
-              <p>Invitation history and current status.</p>
             </div>
-            <button onClick={() => void loadInvitations()}>Refresh</button>
+          )}
+
+          {error && (
+            <p className="form-error invitation-feedback">
+              <AlertCircle size={16} />
+              {error}
+            </p>
+          )}
+        </article>
+      </section>
+
+      <section className="dashboard-section">
+        <div className="section-heading">
+          <div>
+            <h2 className="invitation-section-title">
+              <Users size={20} />
+              Team invitations
+            </h2>
+            <p>Invitation history and current status.</p>
           </div>
 
-          {loading ? (
-            <p>Loading invitations...</p>
-          ) : invitations.length === 0 ? (
-            <article className="chart-card">No invitations yet.</article>
-          ) : (
-            <article className="chart-card">
-              <div className="invitation-list">
-                {invitations.map((invitation) => {
-                  const status = invitation.isExpired
-                    ? 'Expired'
-                    : invitation.status;
+          <button
+            onClick={() => void loadInvitations()}
+            disabled={loading}
+            className="invitation-refresh"
+          >
+            <RefreshCw size={15} className={loading ? 'spin' : ''} />
+            Refresh
+          </button>
+        </div>
 
-                  return (
-                    <div className="invitation-row" key={invitation.id}>
+        {loading ? (
+          <article className="chart-card invitation-empty">
+            <LoaderCircle size={22} className="spin" />
+            Loading invitations...
+          </article>
+        ) : invitations.length === 0 ? (
+          <article className="chart-card invitation-empty">
+            <Inbox size={32} />
+            <strong>No invitations yet</strong>
+            <span>Invite your first team member to get started.</span>
+          </article>
+        ) : (
+          <article className="chart-card">
+            <div className="invitation-list">
+              {invitations.map((invitation) => {
+                const status = invitation.isExpired
+                  ? 'Expired'
+                  : invitation.status;
+
+                return (
+                  <div className="invitation-row" key={invitation.id}>
+                    <div className="invitation-person">
+                      <span className="invitation-person-icon">
+                        <Mail size={18} />
+                      </span>
+
                       <div>
                         <strong>{invitation.email}</strong>
                         <p>
-                          {invitation.role} · {status}
+                          <span className="invitation-role">
+                            {invitation.role}
+                          </span>
+                          <span className={`invitation-status status-${status.toLowerCase()}`}>
+                            {getStatusIcon(invitation)}
+                            {status}
+                          </span>
                         </p>
                         <small>
+                          <Clock size={12} />
                           Expires: {new Date(invitation.expiresAt).toLocaleDateString()}
                         </small>
                       </div>
-
-                      <div className="invitation-actions">
-                        {(invitation.status === 'pending') && (
-                          <>
-                            <button onClick={() => void resendInvitation(invitation)}>
-                              Resend
-                            </button>
-                            <button onClick={() => void revokeInvitation(invitation.id)}>
-                              Revoke
-                            </button>
-                          </>
-                        )}
-                        {invitation.status !== 'pending' && (
-                          <button onClick={() => void resendInvitation(invitation)}>
-                            Invite again
-                          </button>
-                        )}
-                      </div>
                     </div>
-                  );
-                })}
-              </div>
-            </article>
-          )}
-        </section>
-      </main>
-    </div>
+
+                    <div className="invitation-actions">
+                      {invitation.status === 'pending' ? (
+                        <>
+                          <button onClick={() => void resendInvitation(invitation)}>
+                            <RotateCw size={14} /> Resend
+                          </button>
+                          <button
+                            onClick={() => void revokeInvitation(invitation.id)}
+                            className="invitation-revoke"
+                          >
+                            <Ban size={14} /> Revoke
+                          </button>
+                        </>
+                      ) : (
+                        <button onClick={() => void resendInvitation(invitation)}>
+                          <UserPlus size={14} /> Invite again
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </article>
+        )}
+      </section>
+    </AppLayout>
   );
 }
 
