@@ -88,8 +88,8 @@ The application uses MongoDB transactions, so the local MongoDB deployment must 
 
 ### 1. Clone the repository
 
-```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+```powershell
+git clone https://github.com/AnujNdas/SupportFlow.git
 cd SupportFlow
 ```
 
@@ -97,26 +97,39 @@ cd SupportFlow
 
 Run from the repository root:
 
-```bash
+```powershell
 npm install
 ```
 
 ### 3. Configure environment variables
 
-Create the backend environment file using the provided example:
+Create the backend environment file:
 
-```bash
-# From the repository root
-Copy-Item apps/server/.env.example apps/server/.env
+```powershell
+Copy-Item .\apps\server\.env.example .\apps\server\.env
 ```
 
-Configure the required values in `apps/server/.env`, including the MongoDB connection string, JWT secret, client origin and other required application settings.
+Configure the required values in `apps/server/.env`, including:
 
-The frontend requires `VITE_API_URL` to point to the backend API, for example:
+- `MONGO_URI` — MongoDB connection string.
+- `JWT_SECRET` — unique random secret of at least 32 characters.
+- `CLIENT_ORIGIN` — frontend origin.
+- `APP_URL` — application URL.
+- `PORT` — backend port.
+
+For local development, the default MongoDB connection is:
+
+```env
+MONGO_URI=mongodb://127.0.0.1:27017/supportflow
+```
+
+Create the frontend environment file at `apps/client/.env` with:
 
 ```env
 VITE_API_URL=http://127.0.0.1:5000/api
 ```
+
+Adjust the API URL if your backend uses a different host or port.
 
 Do not commit actual environment files, credentials or API keys.
 
@@ -124,7 +137,7 @@ Do not commit actual environment files, credentials or API keys.
 
 From the repository root:
 
-```bash
+```powershell
 npm run dev
 ```
 
@@ -132,18 +145,18 @@ This starts the frontend and backend development servers concurrently.
 
 Individual workspaces can also be started using:
 
-```bash
+```powershell
 npm run dev:client
 npm run dev:server
 ```
 
-Use the configured client and server ports when opening the application and API.
+Open the frontend using the URL printed by the Vite development server. The backend runs on the configured port.
 
 ## Testing
 
 Run the backend test suite from the repository root:
 
-```bash
+```powershell
 npm test -w @supportflow/server
 ```
 
@@ -153,7 +166,7 @@ The current verified backend test suite contains 181 passing tests.
 
 Build both frontend and backend:
 
-```bash
+```powershell
 npm run build
 ```
 
@@ -195,4 +208,6 @@ See [Development Progress](docs/PROGRESS.md) for the detailed milestone status.
 
 ## License
 
-Add an appropriate license before distributing this project publicly.
+This project is licensed under the [MIT License](LICENSE).
+
+You are free to use, modify, distribute, and sublicense this software, subject to the terms of the license.
