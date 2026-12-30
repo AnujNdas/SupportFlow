@@ -33,6 +33,25 @@ SupportFlow is a web-based IT service desk application that helps organizations 
 - Ticket statistics by status, priority and category.
 - Ticket search, filtering and pagination.
 
+
+## Application Screenshots
+
+### Landing Page
+![SupportFlow Landing Page](docs/screenshots/landing-page.png)
+
+### Admin Dashboard
+![SupportFlow Admin Dashboard](docs/screenshots/admin-dashboard.png)
+
+### Ticket Management
+![SupportFlow Ticket Listing](docs/screenshots/ticket-list.png)
+
+### Ticket Details
+![SupportFlow Ticket Details](docs/screenshots/ticket-details.png)
+
+### Notifications
+![SupportFlow Notifications](docs/screenshots/notifications.png)
+
+
 ## Technology Stack
 
 | Layer | Technology |
